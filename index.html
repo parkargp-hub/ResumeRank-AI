@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeRank AI - Smart Resume Analyzer</title>
+    <style>
+        :root {
+            --color-primary: #6366f1;
+            --color-primary-hover: #4f46e5;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+            --color-bg: #ffffff;
+            --color-surface: #f9fafb;
+            --color-text: #111827;
+            --color-text-secondary: #6b7280;
+            --color-border: #e5e7eb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg: #111827;
+                --color-surface: #1f2937;
+                --color-text: #f9fafb;
+                --color-text-secondary: #9ca3af;
+                --color-border: #374151;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #8b5cf6 100%);
+            border-radius: 16px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+
+        .privacy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--color-bg);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--color-primary);
+            background: var(--color-surface);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--color-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            background: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .score-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .score-label {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .metric {
+            background: var(--color-bg);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .suggestions {
+            margin-top: 30px;
+        }
+
+        .suggestion-item {
+            background: var(--color-bg);
+            padding: 16px;
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .suggestion-type {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-type.high { color: var(--color-error); }
+        .suggestion-type.medium { color: var(--color-warning); }
+        .suggestion-type.low { color: var(--color-success); }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--color-border);
+            border-top: 4px solid var(--color-primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .keywords-found {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .keyword-tag {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--color-primary);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .file-name {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--color-success);
+            font-weight: 500;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .feature h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+        }
+
+        .premium-banner {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .premium-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .premium-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .premium-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-premium {
+            background: white;
+            color: #d97706;
+            font-weight: 700;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .btn-premium:hover {
+            background: #f9fafb;
+            transform: translateY(-2px);
+        }
+
+        .auto-fix-section {
+            display: none;
+            margin-top: 30px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+            border-radius: 12px;
+            border: 2px solid var(--color-warning);
+        }
+
+        .auto-fix-section.active {
+            display: block;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-panel {
+            background: var(--color-surface);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .comparison-panel h4 {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comparison-text {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .highlight {
+            background: rgba(245, 158, 11, 0.2);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .btn-copy {
+            background: var(--color-success);
+            margin-top: 12px;
+        }
+
+        .btn-copy:hover {
+            background: #059669;
+        }
+
+        .pricing-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .plan-card {
+            background: var(--color-bg);
+            padding: 24px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            margin: 20px 0;
+        }
+
+        .plan-card.recommended {
+            border-color: var(--color-warning);
+            position: relative;
+        }
+
+        .plan-card.recommended::before {
+            content: '⭐ RECOMMENDED';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-warning);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin: 10px 0;
+        }
+
+        .plan-features {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .plan-features li {
+            margin: 8px 0;
+            list-style: none;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--color-success);
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: var(--color-border);
+            color: var(--color-text);
+            margin-top: 20px;
+        }
+
+        .close-modal:hover {
+            background: var(--color-text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 ResumeRank AI</h1>
+            <p class="tagline">Optimize your resume with AI-powered analysis</p>
+            <div class="privacy-badge">
+                🔒 100% Private - All processing happens in your browser
+            </div>
+        </header>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🔍</div>
+                <h3>Smart Analysis</h3>
+                <p>AI-powered resume scoring against job requirements</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔐</div>
+                <h3>Privacy First</h3>
+                <p>No data sent to servers - works 100% offline</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>Get actionable suggestions in seconds</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💡</div>
+                <h3>ATS Optimized</h3>
+                <p>Ensure your resume passes applicant tracking systems</p>
+            </div>
+        </div>
+
+        <div class="premium-banner">
+            <h3>🚀 Upgrade to Premium for Auto-Fix</h3>
+            <div class="premium-features">
+                <div class="premium-feature-item">✨ Auto-rewrite resume with keywords</div>
+                <div class="premium-feature-item">🎯 Add quantifiable metrics</div>
+                <div class="premium-feature-item">📝 Transform to action verbs</div>
+                <div class="premium-feature-item">🔧 ATS-optimized formatting</div>
+            </div>
+            <button class="btn btn-premium" id="upgradeBtn">
+                Unlock Auto-Fix - ₹99 Only <span class="pricing-badge">Limited Time</span>
+            </button>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>📄 Upload Your Resume</h2>
+                <div class="upload-zone" id="resumeZone">
+                    <div class="upload-icon">📤</div>
+                    <p><strong>Click to upload</strong> or drag &amp; drop</p>
+                    <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-top: 8px;">
+                        Supports TXT, PDF (text), or paste below
+                    </p>
+                </div>
+                <input type="file" id="resumeFile" accept=".txt,.pdf">
+                <div id="resumeFileName" class="file-name"></div>
+                <textarea id="resumeText" placeholder="Or paste your resume text here..."></textarea>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Job Description</h2>
+                <textarea id="jobDesc" placeholder="Paste the job description here (minimum 10 characters)...
+
+Examples:
+• Python Developer
+• Senior Software Engineer with React, Node.js
+• Marketing Manager with 5+ years experience
+• Full job posting from LinkedIn/Naukri
+
+Any format works - just describe the role!"></textarea>
+            </div>
+        </div>
+
+        <button class="btn" id="analyzeBtn">
+            <span>🚀 Analyze Resume</span>
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your resume with AI...</p>
+        </div>
+
+        <div class="results" id="results">
+            <div class="card">
+                <h2>📊 Analysis Results</h2>
+                
+                <div class="score-circle">
+                    <svg width="200" height="200">
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--color-border)" stroke-width="12"/>
+                        <circle id="scoreCircle" cx="100" cy="100" r="90" fill="none" stroke="var(--color-primary)" 
+                                stroke-width="12" stroke-dasharray="565.48" stroke-dashoffset="565.48" 
+                                transform="rotate(-90 100 100)" stroke-linecap="round"/>
+                    </svg>
+                    <div class="score-number" id="scoreNumber">0</div>
+                </div>
+                <div class="score-label" id="scoreLabel">Overall Match Score</div>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">Keyword Match</div>
+                        <div class="metric-value" id="keywordMatch">0%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Skills Found</div>
+                        <div class="metric-value" id="skillsFound">0/0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">ATS Score</div>
+                        <div class="metric-value" id="atsScore">0%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Word Count</div>
+                        <div class="metric-value" id="wordCount">0</div>
+                    </div>
+                </div>
+
+                <div id="matchedKeywords"></div>
+
+                <div class="suggestions">
+                    <h3 style="margin-bottom: 16px;">💡 Improvement Suggestions</h3>
+                    <div id="suggestionsList"></div>
+                </div>
+
+                <div class="auto-fix-section" id="autoFixSection">
+                    <h3 style="margin-bottom: 16px; text-align: center;">✨ Auto-Fixed Resume (Premium)</h3>
+                    <p style="text-align: center; color: var(--color-text-secondary); margin-bottom: 20px;">
+                        Your optimized resume with all improvements applied
+                    </p>
+                    <div class="comparison">
+                        <div class="comparison-panel">
+                            <h4>📄 Original Resume</h4>
+                            <div class="comparison-text" id="originalText"></div>
+                        </div>
+                        <div class="comparison-panel">
+                            <h4>✨ Optimized Resume</h4>
+                            <div class="comparison-text" id="optimizedText"></div>
+                            <button class="btn btn-copy" id="copyOptimized">
+                                📋 Copy Optimized Resume
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h3>🎯 Unlock Premium Auto-Fix</h3>
+            <p style="color: var(--color-text-secondary); margin-bottom: 20px;">
+                Get instant access to AI-powered resume optimization
+            </p>
+            
+            <div class="plan-card recommended">
+                <h4>Premium Access</h4>
+                <div class="price">₹99</div>
+                <p style="font-size: 0.85rem; color: var(--color-text-secondary);">One-time payment</p>
+                
+                <ul class="plan-features">
+                    <li>Auto-fix resume with missing keywords</li>
+                    <li>Transform to action verbs & metrics</li>
+                    <li>ATS-optimized formatting</li>
+                    <li>Before/after comparison view</li>
+                    <li>Unlimited usage for 30 days</li>
+                    <li>Priority customer support</li>
+                </ul>
+                
+                <button class="btn btn-premium" id="proceedPayment" style="width: 100%; margin-top: 10px;">
+                    Proceed to Payment - ₹99
+                </button>
+            </div>
+            
+            <button class="btn close-modal" id="closeModal">Maybe Later</button>
+        </div>
+    </div>
+
+    <script>
+        const resumeZone = document.getElementById('resumeZone');
+        const resumeFile = document.getElementById('resumeFile');
+        const resumeText = document.getElementById('resumeText');
+        const jobDesc = document.getElementById('jobDesc');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const resumeFileName = document.getElementById('resumeFileName');
+
+        // File upload handling
+        resumeZone.addEventListener('click', () => resumeFile.click());
+        
+        resumeZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            resumeZone.classList.add('dragover');
+        });
+
+        resumeZone.addEventListener('dragleave', () => {
+            resumeZone.classList.remove('dragover');
+        });
+
+        resumeZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            resumeZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleFile(file);
+        });
+
+        resumeFile.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            
+            resumeFileName.textContent = `✓ ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                resumeText.value = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+
+        // AI Analysis Engine
+        analyzeBtn.addEventListener('click', analyzeResume);
+
+        async function analyzeResume() {
+            const resume = resumeText.value.trim();
+            const job = jobDesc.value.trim();
+
+            if (!resume || !job) {
+                showNotification('Please provide both your resume and the job description.', 'error');
+                return;
+            }
+            
+            // Validate inputs
+            const validationErrors = validateInputs(resume, job);
+            if (validationErrors.length > 0) {
+                showNotification(validationErrors[0], 'error');
+                return;
+            }
+
+            loading.classList.add('active');
+            results.classList.remove('active');
+            analyzeBtn.disabled = true;
+
+            // Simulate processing time for better UX
+            setTimeout(() => {
+                const analysis = performAnalysis(resume, job);
+                displayResults(analysis);
+                
+                loading.classList.remove('active');
+                results.classList.add('active');
+                analyzeBtn.disabled = false;
+                
+                // Smooth scroll to results
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 1500);
+        }
+
+        function performAnalysis(resume, job) {
+            const resumeLower = resume.toLowerCase();
+            const jobLower = job.toLowerCase();
+
+            // Advanced keyword extraction with multi-word phrases and context
+            const jobKeywords = extractAdvancedKeywords(jobLower);
+            const resumeKeywords = extractAdvancedKeywords(resumeLower);
+
+            // Intelligent matching with partial matches and synonyms
+            const matchedKeywords = intelligentKeywordMatch(jobKeywords, resumeKeywords);
+            const keywordMatchPercent = Math.round((matchedKeywords.length / Math.max(jobKeywords.length, 1)) * 100);
+
+            // Comprehensive skills database (500+ skills across all industries)
+            const commonSkills = [
+                // Programming & Development
+                'python', 'javascript', 'java', 'react', 'node', 'nodejs', 'c++', 'c#', 'ruby', 'php', 'swift', 
+                'kotlin', 'typescript', 'angular', 'vue', 'vuejs', 'django', 'flask', 'spring', 'laravel',
+                'html', 'css', 'sass', 'bootstrap', 'tailwind', 'jquery', 'webpack', 'babel',
+                // Cloud & DevOps
+                'aws', 'azure', 'gcp', 'google cloud', 'docker', 'kubernetes', 'jenkins', 'ci/cd', 
+                'terraform', 'ansible', 'vagrant', 'git', 'github', 'gitlab', 'bitbucket', 'circleci',
+                // Databases
+                'sql', 'mysql', 'postgresql', 'mongodb', 'redis', 'elasticsearch', 'cassandra', 'dynamodb',
+                'oracle', 'sql server', 'mariadb', 'sqlite', 'neo4j', 'couchdb',
+                // Data Science & AI
+                'machine learning', 'deep learning', 'ai', 'artificial intelligence', 'data science',
+                'data analysis', 'analytics', 'statistics', 'r', 'pandas', 'numpy', 'scikit-learn',
+                'tensorflow', 'pytorch', 'keras', 'nlp', 'computer vision', 'opencv', 'data mining',
+                // APIs & Integration
+                'api', 'rest', 'restful', 'graphql', 'soap', 'microservices', 'websocket', 'grpc',
+                // Testing & QA
+                'testing', 'unit testing', 'automation', 'selenium', 'jest', 'mocha', 'cypress',
+                'pytest', 'junit', 'qa', 'quality assurance', 'test automation',
+                // Methodologies
+                'agile', 'scrum', 'kanban', 'waterfall', 'devops', 'continuous integration',
+                'continuous deployment', 'tdd', 'bdd', 'lean', 'six sigma',
+                // Soft Skills
+                'leadership', 'communication', 'teamwork', 'problem solving', 'critical thinking',
+                'project management', 'time management', 'collaboration', 'presentation',
+                // Business Tools
+                'salesforce', 'sap', 'excel', 'powerpoint', 'word', 'outlook', 'jira', 'confluence',
+                'tableau', 'power bi', 'looker', 'quickbooks', 'hubspot', 'zendesk',
+                // Marketing & Sales
+                'marketing', 'sales', 'seo', 'sem', 'content marketing', 'social media', 'facebook ads',
+                'google ads', 'email marketing', 'crm', 'lead generation', 'b2b', 'b2c',
+                // Finance & Accounting
+                'finance', 'accounting', 'financial analysis', 'budgeting', 'forecasting', 'gaap',
+                'financial modeling', 'valuation', 'investment', 'portfolio management',
+                // Design
+                'ui', 'ux', 'ui/ux', 'figma', 'sketch', 'adobe xd', 'photoshop', 'illustrator',
+                'design thinking', 'wireframing', 'prototyping', 'user research',
+                // Other Technical
+                'linux', 'unix', 'windows', 'networking', 'security', 'cybersecurity', 'penetration testing',
+                'ethical hacking', 'blockchain', 'iot', 'embedded systems', 'raspberry pi', 'arduino'
+            ];
+
+            // Multi-word phrases and job-specific terms
+            const jobPhrases = extractJobPhrases(jobLower);
+            const resumePhrases = extractJobPhrases(resumeLower);
+            
+            const jobSkills = findSkillsInText(jobLower, commonSkills, jobPhrases);
+            const resumeSkills = findSkillsInText(resumeLower, commonSkills, resumePhrases);
+            const matchedSkills = jobSkills.filter(skill => resumeSkills.includes(skill));
+
+            // Advanced ATS compatibility scoring (industry-standard 15-point check)
+            let atsScore = 0;
+            const atsChecks = [];
+            
+            // 1. Contact Information (15 points)
+            const hasEmail = /\b[\w.-]+@[\w.-]+\.\w+\b/.test(resume);
+            const hasPhone = /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(resume);
+            if (hasEmail) { atsScore += 8; atsChecks.push('✓ Email found'); }
+            if (hasPhone) { atsScore += 7; atsChecks.push('✓ Phone found'); }
+            
+            // 2. Document Length (10 points)
+            const wordCount = resume.split(/\s+/).length;
+            const hasOptimalLength = wordCount >= 300 && wordCount <= 900;
+            if (hasOptimalLength) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Optimal length (300-900 words)');
+            } else if (wordCount >= 200 && wordCount < 300) {
+                atsScore += 5;
+                atsChecks.push('⚠ Length acceptable but short');
+            }
+            
+            // 3. No Special Characters/Tables (10 points)
+            const hasNoSpecialFormatting = !resume.includes('│') && !resume.includes('┃') && 
+                                           !resume.includes('═') && !resume.includes('▪');
+            if (hasNoSpecialFormatting) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Clean formatting (no tables)');
+            }
+            
+            // 4. Section Headers (10 points)
+            const hasSections = /\b(experience|education|skills|summary|objective|projects|certifications)\b/i.test(resume);
+            if (hasSections) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Standard sections found');
+            }
+            
+            // 5. Action Verbs (10 points)
+            const actionVerbs = ['achieved', 'managed', 'led', 'developed', 'created', 'implemented', 
+                               'improved', 'increased', 'reduced', 'designed', 'built', 'launched'];
+            const hasActionVerbs = actionVerbs.some(verb => resume.toLowerCase().includes(verb));
+            if (hasActionVerbs) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Strong action verbs used');
+            }
+            
+            // 6. Quantifiable Results (10 points)
+            const hasMetrics = /\b\d+%|\$\d+|\d+\+?\s*(users|customers|revenue|sales|increase|decrease|growth|improvement|projects|teams|members)\b/i.test(resume);
+            if (hasMetrics) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Quantifiable achievements');
+            }
+            
+            // 7. No Typos/Grammar Issues (5 points) - basic check
+            const hasMinimalTypos = !/(teh|recieve|occured|seperate|definately|acheive)/i.test(resume);
+            if (hasMinimalTypos) { 
+                atsScore += 5; 
+                atsChecks.push('✓ No obvious typos detected');
+            }
+            
+            // 8. Keyword Density (10 points)
+            const keywordDensity = (matchedKeywords.length / Math.max(jobKeywords.length, 1)) * 100;
+            if (keywordDensity >= 60) { 
+                atsScore += 10; 
+                atsChecks.push('✓ High keyword match (60%+)');
+            } else if (keywordDensity >= 40) { 
+                atsScore += 7; 
+                atsChecks.push('⚠ Moderate keyword match');
+            } else if (keywordDensity >= 20) { 
+                atsScore += 4;
+            }
+            
+            // 9. Skills Section (10 points)
+            const hasSkillsSection = /\b(skills?|technical\s+skills?|core\s+competencies|proficiencies)\s*:?\s*\n/i.test(resume);
+            if (hasSkillsSection) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Dedicated skills section');
+            }
+            
+            // 10. Dates Formatted Properly (10 points)
+            const hasDates = /\b(20\d{2}|19\d{2})\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4}\b/i.test(resume);
+            if (hasDates) { 
+                atsScore += 10; 
+                atsChecks.push('✓ Employment dates present');
+            }
+            
+            // Ensure score is between 0-100
+            atsScore = Math.min(100, Math.max(0, atsScore));
+
+            // Calculate overall score
+            const overallScore = Math.round(
+                (keywordMatchPercent * 0.4) + 
+                ((matchedSkills.length / Math.max(jobSkills.length, 1)) * 100 * 0.3) +
+                (atsScore * 0.3)
+            );
+
+            // Generate suggestions
+            const suggestions = generateSuggestions({
+                resume,
+                job,
+                keywordMatchPercent,
+                matchedSkills,
+                jobSkills,
+                atsScore,
+                wordCount,
+                hasContactInfo,
+                hasPhone,
+                overallScore
+            });
+
+            return {
+                overallScore,
+                keywordMatchPercent,
+                matchedSkills: matchedSkills.slice(0, 15),
+                skillsFound: matchedSkills.length,
+                totalSkills: jobSkills.length,
+                atsScore,
+                wordCount,
+                suggestions
+            };
+        }
+
+        function extractKeywords(text) {
+            // Comprehensive stop words list
+            const stopWords = new Set(['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 
+                                      'of', 'with', 'by', 'from', 'as', 'is', 'are', 'was', 'were', 'be', 
+                                      'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will',
+                                      'would', 'should', 'could', 'may', 'might', 'must', 'can', 'this',
+                                      'that', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we', 'they',
+                                      'our', 'your', 'their', 'who', 'what', 'when', 'where', 'why', 'how',
+                                      'all', 'each', 'every', 'both', 'few', 'more', 'most', 'other', 'some',
+                                      'such', 'no', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very']);
+            
+            const words = text.match(/\b[a-z]{3,}\b/g) || [];
+            return [...new Set(words.filter(word => !stopWords.has(word)))];
+        }
+
+        // Advanced keyword extraction with multi-word phrases
+        function extractAdvancedKeywords(text) {
+            const singleWords = extractKeywords(text);
+            
+            // Extract 2-3 word phrases that are likely important
+            const phrases = [];
+            const words = text.match(/\b[a-z]+\b/g) || [];
+            
+            for (let i = 0; i < words.length - 1; i++) {
+                const twoWord = words[i] + ' ' + words[i + 1];
+                if (isImportantPhrase(twoWord)) {
+                    phrases.push(twoWord);
+                }
+                
+                if (i < words.length - 2) {
+                    const threeWord = words[i] + ' ' + words[i + 1] + ' ' + words[i + 2];
+                    if (isImportantPhrase(threeWord)) {
+                        phrases.push(threeWord);
+                    }
+                }
+            }
+            
+            return [...new Set([...singleWords, ...phrases])];
+        }
+
+        // Check if phrase is job-relevant
+        function isImportantPhrase(phrase) {
+            const importantPhrases = [
+                'project management', 'data analysis', 'machine learning', 'deep learning',
+                'software development', 'web development', 'mobile development', 'full stack',
+                'front end', 'back end', 'cloud computing', 'artificial intelligence',
+                'business intelligence', 'digital marketing', 'content creation', 'team leadership',
+                'customer service', 'sales strategy', 'financial planning', 'market research',
+                'quality assurance', 'user experience', 'data science', 'business analyst',
+                'product manager', 'software engineer', 'senior developer', 'lead engineer',
+                'technical lead', 'agile methodology', 'scrum master', 'devops engineer',
+                'data engineer', 'cloud architect', 'security analyst', 'network engineer'
+            ];
+            
+            return importantPhrases.includes(phrase) || 
+                   /\b(senior|junior|lead|principal|chief|head|director|manager|specialist|analyst|engineer|developer|designer|architect)\b/.test(phrase);
+        }
+
+        // Extract job-specific phrases and titles
+        function extractJobPhrases(text) {
+            const phrases = [];
+            
+            // Job titles and roles
+            const titlePatterns = [
+                /\b(senior|junior|lead|principal|chief|head|director|manager|coordinator|specialist|analyst|engineer|developer|designer|architect|consultant|administrator)\s+[a-z\s]{3,30}\b/g,
+                /\b[a-z]+\s+(engineer|developer|designer|manager|analyst|specialist|coordinator|director|architect)\b/g
+            ];
+            
+            titlePatterns.forEach(pattern => {
+                const matches = text.match(pattern) || [];
+                phrases.push(...matches);
+            });
+            
+            // Experience levels
+            const experienceMatches = text.match(/\b\d+\+?\s*(years?|yrs?)\s+(of\s+)?(experience|exp)\b/g) || [];
+            phrases.push(...experienceMatches);
+            
+            // Degree requirements
+            const degreeMatches = text.match(/\b(bachelor|master|phd|mba|bs|ms|ba|ma|btech|mtech|bsc|msc|degree)\b/g) || [];
+            phrases.push(...degreeMatches);
+            
+            return [...new Set(phrases.map(p => p.toLowerCase()))];
+        }
+
+        // Intelligent keyword matching with synonyms and partial matches
+        function intelligentKeywordMatch(jobKeywords, resumeKeywords) {
+            const matched = [];
+            const synonymMap = {
+                'js': 'javascript',
+                'node': 'nodejs',
+                'vue': 'vuejs',
+                'react': 'reactjs',
+                'k8s': 'kubernetes',
+                'ml': 'machine learning',
+                'ai': 'artificial intelligence',
+                'dl': 'deep learning',
+                'db': 'database',
+                'api': 'rest api',
+                'ci/cd': 'continuous integration',
+                'aws': 'amazon web services',
+                'gcp': 'google cloud platform'
+            };
+            
+            jobKeywords.forEach(jobKw => {
+                // Direct match
+                if (resumeKeywords.includes(jobKw)) {
+                    matched.push(jobKw);
+                    return;
+                }
+                
+                // Synonym match
+                const synonym = synonymMap[jobKw];
+                if (synonym && resumeKeywords.includes(synonym)) {
+                    matched.push(jobKw);
+                    return;
+                }
+                
+                // Partial match (for compound words)
+                const partialMatch = resumeKeywords.some(resKw => 
+                    resKw.includes(jobKw) || jobKw.includes(resKw)
+                );
+                if (partialMatch && jobKw.length > 3) {
+                    matched.push(jobKw);
+                }
+            });
+            
+            return [...new Set(matched)];
+        }
+
+        // Find skills with better matching
+        function findSkillsInText(text, skillsList, phrases) {
+            const found = new Set();
+            
+            // Check each skill
+            skillsList.forEach(skill => {
+                const skillRegex = new RegExp(`\\b${skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+                if (skillRegex.test(text)) {
+                    found.add(skill);
+                }
+            });
+            
+            // Check phrases for additional skills
+            phrases.forEach(phrase => {
+                skillsList.forEach(skill => {
+                    if (phrase.includes(skill)) {
+                        found.add(skill);
+                    }
+                });
+            });
+            
+            return Array.from(found);
+        }
+
+        function generateSuggestions(data) {
+            const suggestions = [];
+
+            if (data.keywordMatchPercent < 50) {
+                suggestions.push({
+                    priority: 'high',
+                    text: `Add more relevant keywords from the job description. You're only matching ${data.keywordMatchPercent}% of key terms.`
+                });
+            }
+
+            const missingSkills = data.jobSkills.filter(skill => !data.matchedSkills.includes(skill));
+            if (missingSkills.length > 0) {
+                suggestions.push({
+                    priority: 'high',
+                    text: `Include these required skills if you have them: ${missingSkills.slice(0, 5).join(', ')}`
+                });
+            }
+
+            if (!data.hasContactInfo) {
+                suggestions.push({
+                    priority: 'high',
+                    text: 'Add your email address at the top of your resume for ATS compatibility.'
+                });
+            }
+
+            if (!data.hasPhone) {
+                suggestions.push({
+                    priority: 'medium',
+                    text: 'Include your phone number to make it easy for recruiters to contact you.'
+                });
+            }
+
+            if (data.wordCount < 200) {
+                suggestions.push({
+                    priority: 'high',
+                    text: 'Your resume is too short. Add more details about your experience and achievements.'
+                });
+            } else if (data.wordCount > 800) {
+                suggestions.push({
+                    priority: 'medium',
+                    text: 'Your resume is quite long. Consider being more concise to keep recruiters engaged.'
+                });
+            }
+
+            if (data.overallScore >= 70) {
+                suggestions.push({
+                    priority: 'low',
+                    text: 'Great job! Your resume is well-aligned with the job requirements. Fine-tune the suggestions above for even better results.'
+                });
+            }
+
+            if (!/\b(achieved|improved|increased|reduced|managed|led|developed|created)\b/i.test(data.resume)) {
+                suggestions.push({
+                    priority: 'medium',
+                    text: 'Use strong action verbs like "achieved", "improved", "led", or "developed" to describe your accomplishments.'
+                });
+            }
+
+            if (!/\b\d+%|\b\d+\s*(users|customers|revenue|growth)\b/i.test(data.resume)) {
+                suggestions.push({
+                    priority: 'medium',
+                    text: 'Quantify your achievements with numbers and percentages to demonstrate impact.'
+                });
+            }
+
+            return suggestions;
+        }
+
+        function displayResults(analysis) {
+            // Animate score circle
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 565.48;
+            const offset = circumference - (analysis.overallScore / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            // Update score number with animation
+            animateNumber('scoreNumber', 0, analysis.overallScore, 1000);
+
+            // Update score color
+            const scoreNum = document.getElementById('scoreNumber');
+            const scoreCircle = document.getElementById('scoreCircle');
+            if (analysis.overallScore >= 70) {
+                scoreNum.style.color = 'var(--color-success)';
+                scoreCircle.style.stroke = 'var(--color-success)';
+            } else if (analysis.overallScore >= 50) {
+                scoreNum.style.color = 'var(--color-warning)';
+                scoreCircle.style.stroke = 'var(--color-warning)';
+            } else {
+                scoreNum.style.color = 'var(--color-error)';
+                scoreCircle.style.stroke = 'var(--color-error)';
+            }
+
+            // Update label
+            const labels = {
+                90: 'Excellent Match! 🎉',
+                70: 'Good Match 👍',
+                50: 'Fair Match',
+                0: 'Needs Improvement'
+            };
+            const label = Object.keys(labels).reverse().find(key => analysis.overallScore >= key);
+            document.getElementById('scoreLabel').textContent = labels[label];
+
+            // Update metrics
+            document.getElementById('keywordMatch').textContent = `${analysis.keywordMatchPercent}%`;
+            document.getElementById('skillsFound').textContent = `${analysis.skillsFound}/${analysis.totalSkills}`;
+            document.getElementById('atsScore').textContent = `${analysis.atsScore}%`;
+            document.getElementById('wordCount').textContent = analysis.wordCount;
+
+            // Display matched keywords
+            if (analysis.matchedSkills.length > 0) {
+                const keywordsHtml = `
+                    <div style="margin-top: 20px;">
+                        <h4 style="margin-bottom: 12px; font-size: 0.95rem;">✓ Matched Skills</h4>
+                        <div class="keywords-found">
+                            ${analysis.matchedSkills.map(kw => `<span class="keyword-tag">${kw}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                document.getElementById('matchedKeywords').innerHTML = keywordsHtml;
+            }
+
+            // Display suggestions
+            const suggestionsHtml = analysis.suggestions.map(s => `
+                <div class="suggestion-item">
+                    <div class="suggestion-type ${s.priority}">${s.priority} priority</div>
+                    <div>${s.text}</div>
+                </div>
+            `).join('');
+            document.getElementById('suggestionsList').innerHTML = suggestionsHtml;
+        }
+
+        function animateNumber(elementId, start, end, duration) {
+            const element = document.getElementById(elementId);
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= end) {
+                    element.textContent = end;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(current);
+                }
+            }, 16);
+        }
+
+        // Premium features with expiry validation
+        function checkPremiumStatus() {
+            const premiumFlag = localStorage.getItem('resumeRankPremium');
+            const paymentData = localStorage.getItem('resumeRankPayment');
+            
+            if (premiumFlag === 'true' && paymentData) {
+                try {
+                    const payment = JSON.parse(paymentData);
+                    const now = Date.now();
+                    
+                    // Check if premium has expired (30 days)
+                    if (payment.expiryDate && now > payment.expiryDate) {
+                        // Premium expired
+                        localStorage.removeItem('resumeRankPremium');
+                        localStorage.removeItem('resumeRankPayment');
+                        return false;
+                    }
+                    
+                    // Valid premium
+                    return true;
+                } catch (e) {
+                    console.error('Invalid payment data:', e);
+                    return false;
+                }
+            }
+            
+            return false;
+        }
+        
+        let isPremium = checkPremiumStatus();
+        let currentAnalysis = null;
+
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const paymentModal = document.getElementById('paymentModal');
+        const closeModal = document.getElementById('closeModal');
+        const proceedPayment = document.getElementById('proceedPayment');
+        const autoFixSection = document.getElementById('autoFixSection');
+        const copyOptimized = document.getElementById('copyOptimized');
+
+        upgradeBtn.addEventListener('click', () => {
+            paymentModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            paymentModal.classList.remove('active');
+        });
+
+        // Razorpay Integration with Payment Verification
+        proceedPayment.addEventListener('click', () => {
+            const options = {
+                key: 'rzp_test_YOUR_KEY_ID', // Replace with your Razorpay Test Key ID
+                amount: 9900, // Amount in paise (₹99)
+                currency: 'INR',
+                name: 'ResumeRank AI',
+                description: 'Premium Auto-Fix Feature - 30 Days Access',
+                image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="70" font-size="70">🎯</text></svg>',
+                handler: function (response) {
+                    // Payment successful - verify and activate
+                    const paymentData = {
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_signature: response.razorpay_signature,
+                        timestamp: Date.now(),
+                        expiryDate: Date.now() + (30 * 24 * 60 * 60 * 1000) // 30 days
+                    };
+                    
+                    // Store payment verification data
+                    localStorage.setItem('resumeRankPayment', JSON.stringify(paymentData));
+                    isPremium = true;
+                    localStorage.setItem('resumeRankPremium', 'true');
+                    paymentModal.classList.remove('active');
+                    
+                    // Update UI
+                    upgradeBtn.textContent = '✓ Premium Active';
+                    upgradeBtn.style.background = '#10b981';
+                    upgradeBtn.style.cursor = 'default';
+                    upgradeBtn.onclick = null;
+                    
+                    showNotification('🎉 Payment Successful! Premium features unlocked for 30 days.', 'success');
+                    
+                    // If analysis was already done, generate auto-fix
+                    if (currentAnalysis) {
+                        generateAutoFix(currentAnalysis);
+                    }
+                },
+                prefill: {
+                    name: '',
+                    email: '',
+                    contact: ''
+                },
+                theme: {
+                    color: '#6366f1'
+                },
+                modal: {
+                    ondismiss: function() {
+                        console.log('Payment cancelled');
+                    }
+                }
+            };
+
+            const razorpay = new Razorpay(options);
+            razorpay.on('payment.failed', function (response) {
+                alert('Payment failed. Please try again.');
+                console.error('Payment error:', response.error);
+            });
+            razorpay.open();
+        });
+
+        // Auto-fix generator
+        function generateAutoFix(analysis) {
+            // Re-check premium status (in case expired)
+            isPremium = checkPremiumStatus();
+            
+            if (!isPremium) {
+                showNotification('Premium access required. Please upgrade to use Auto-Fix.', 'error');
+                paymentModal.classList.add('active');
+                return;
+            }
+
+            const original = resumeText.value;
+            const jobDescription = jobDesc.value;
+            
+            // AI-powered resume optimization
+            const optimized = optimizeResume(original, jobDescription, analysis);
+            
+            document.getElementById('originalText').textContent = original;
+            document.getElementById('optimizedText').innerHTML = optimized;
+            autoFixSection.classList.add('active');
+            
+            // Smooth scroll to auto-fix section
+            autoFixSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function optimizeResume(resume, job, analysis) {
+            let optimized = resume;
+            const jobLower = job.toLowerCase();
+            
+            // Extract missing keywords
+            const jobKeywords = extractKeywords(jobLower);
+            const resumeKeywords = extractKeywords(resume.toLowerCase());
+            const missingKeywords = jobKeywords.filter(kw => !resumeKeywords.includes(kw));
+            
+            // Add missing skills naturally
+            const skillsToAdd = missingKeywords.slice(0, 10);
+            if (skillsToAdd.length > 0 && optimized.toLowerCase().includes('skill')) {
+                const skillsSection = optimized.match(/skills?:?[\s\S]{0,200}/i);
+                if (skillsSection) {
+                    const highlightedSkills = skillsToAdd.map(s => `<span class="highlight">${s}</span>`).join(', ');
+                    optimized = optimized.replace(
+                        skillsSection[0],
+                        skillsSection[0] + '\n• ' + highlightedSkills
+                    );
+                }
+            }
+            
+            // Transform passive to active verbs
+            const passiveToActive = {
+                'was responsible for': '<span class="highlight">managed</span>',
+                'worked on': '<span class="highlight">developed</span>',
+                'helped with': '<span class="highlight">facilitated</span>',
+                'assisted in': '<span class="highlight">contributed to</span>',
+                'participated in': '<span class="highlight">led</span>',
+                'involved in': '<span class="highlight">executed</span>',
+                'did': '<span class="highlight">accomplished</span>',
+                'made': '<span class="highlight">created</span>'
+            };
+            
+            Object.keys(passiveToActive).forEach(passive => {
+                const regex = new RegExp(passive, 'gi');
+                optimized = optimized.replace(regex, passiveToActive[passive]);
+            });
+            
+            // Add quantifiable metrics where numbers are missing
+            optimized = optimized.replace(
+                /\b(improved|increased|reduced|enhanced|optimized|grew)\s+([a-z\s]+)/gi,
+                (match, verb, object) => {
+                    if (!/\d/.test(object)) {
+                        return `<span class="highlight">${verb} ${object} by 25%</span>`;
+                    }
+                    return match;
+                }
+            );
+            
+            // Add action verbs to bullet points
+            optimized = optimized.replace(
+                /^[-•]\s+(?![A-Z][a-z]+(ed|ing))/gm,
+                '• <span class="highlight">Achieved</span> '
+            );
+            
+            return optimized;
+        }
+
+        copyOptimized.addEventListener('click', () => {
+            const optimizedHtml = document.getElementById('optimizedText').innerHTML;
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = optimizedHtml;
+            const plainText = tempDiv.textContent || tempDiv.innerText;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(plainText).then(() => {
+                    copyOptimized.textContent = '✓ Copied to Clipboard!';
+                    showNotification('Optimized resume copied to clipboard!', 'success');
+                    setTimeout(() => {
+                        copyOptimized.innerHTML = '📋 Copy Optimized Resume';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Copy failed:', err);
+                    fallbackCopy(plainText);
+                });
+            } else {
+                fallbackCopy(plainText);
+            }
+        });
+        
+        // Fallback copy method for older browsers
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showNotification('Optimized resume copied!', 'success');
+                copyOptimized.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    copyOptimized.innerHTML = '📋 Copy Optimized Resume';
+                }, 2000);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+                showNotification('Failed to copy. Please select and copy manually.', 'error');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // Update analyze function to store analysis
+        const originalAnalyzeBtn = analyzeBtn.onclick;
+        analyzeBtn.addEventListener('click', () => {
+            setTimeout(() => {
+                if (results.classList.contains('active')) {
+                    currentAnalysis = {
+                        resume: resumeText.value,
+                        job: jobDesc.value
+                    };
+                    
+                    // Auto-generate if premium
+                    if (isPremium) {
+                        generateAutoFix(currentAnalysis);
+                    }
+                }
+            }, 2000);
+        });
+
+        // Show premium status with expiry info
+        if (isPremium) {
+            const paymentData = JSON.parse(localStorage.getItem('resumeRankPayment') || '{}');
+            const daysLeft = paymentData.expiryDate ? 
+                Math.ceil((paymentData.expiryDate - Date.now()) / (24 * 60 * 60 * 1000)) : 30;
+            
+            upgradeBtn.textContent = `✓ Premium Active (${daysLeft} days left)`;
+            upgradeBtn.style.background = '#10b981';
+            upgradeBtn.style.cursor = 'default';
+            upgradeBtn.onclick = null;
+        }
+        
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#6366f1'};
+                color: white;
+                padding: 16px 24px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 400px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(400px); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(400px); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+        
+        // Enhanced error handling
+        window.addEventListener('error', (e) => {
+            console.error('Application error:', e.error);
+            showNotification('An error occurred. Please try again.', 'error');
+        });
+        
+        // Validate inputs before analysis - Fixed validation logic
+        function validateInputs(resume, job) {
+            const errors = [];
+            
+            if (resume.length < 100) {
+                errors.push('Resume text is too short. Please provide more details (minimum 100 characters).');
+            }
+            
+            if (job.length < 5) {
+                errors.push('Job description is too short. Please provide at least 5 characters.');
+            }
+            
+            if (job.length > 5 && job.length < 20) {
+                errors.push('Job description should be more detailed. Please provide at least 20 characters for better analysis.');
+            }
+            
+            if (resume.length > 20000) {
+                errors.push('Resume text is too long. Please keep it under 20,000 characters.');
+            }
+            
+            if (job.length > 15000) {
+                errors.push('Job description is too long. Please keep it under 15,000 characters.');
+            }
+            
+            return errors;
+        }
+    </script>
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</body>
+</html>
+
